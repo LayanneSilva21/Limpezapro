@@ -27,33 +27,45 @@
         .btn-purple { background: var(--purple); }
         .btn-warning { background: var(--warning); color: #333; }
 
-        /* --- MELHORIA: SCROLL NAS TAREFAS --- */
         #lista-geral, #minhas-tarefas { 
-            max-height: 400px; /* Define o limite de altura */
-            overflow-y: auto;  /* Ativa o scroll vertical */
+            max-height: 400px; 
+            overflow-y: auto;  
             padding-right: 5px; 
             margin-top: 10px;
         }
 
-        /* Estilização básica da barra de rolagem */
         #lista-geral::-webkit-scrollbar, #minhas-tarefas::-webkit-scrollbar { width: 6px; }
         #lista-geral::-webkit-scrollbar-thumb, #minhas-tarefas::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
 
         .aba-container { 
             display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 15px; border-bottom: 1px solid #eee;
-            position: sticky; top: 0; background: white; z-index: 5; /* Mantém as abas fixas ao rolar */
+            position: sticky; top: 0; background: white; z-index: 5; 
         }
-        /* ------------------------------------ */
 
         .aba { padding: 10px 18px; background: #e9ecef; border-radius: 20px; cursor: pointer; white-space: nowrap; font-size: 13px; font-weight: 600; color: #555; text-align: center; }
         .aba span { display: block; font-size: 10px; font-weight: normal; opacity: 0.8; }
         .aba.ativa { background: var(--primary); color: white; }
 
-        .card { background: #fff; border-left: 6px solid var(--primary); padding: 15px; margin-bottom: 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; border-right: 1px solid #eee; border-top: 1px solid #eee; border-bottom: 1px solid #eee; }
-        .card.concluido { border-left-color: var(--success); background-color: #f8fdf9; }
-        .card.andamento { border-left-color: var(--warning); background-color: #fffef0; }
+        /* Estilo dos Cards com a Borda Lateral Corrigida */
+        .card { 
+            background: #fff; 
+            border-left: 6px solid #ccc; /* Cor padrão para pendente */
+            padding: 15px; 
+            margin-bottom: 12px; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06); 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border: 1px solid #eee; 
+            border-left-width: 6px; /* Garante que a borda lateral seja mais grossa */
+        }
         
-        .info-tarefa { flex-grow: 1; }
+        /* Cores dinâmicas da borda baseadas no status */
+        .card.andamento { border-left-color: var(--warning); background-color: #fffef0; }
+        .card.concluido { border-left-color: var(--success); background-color: #f8fdf9; }
+        
+        .info-tarefa { flex-grow: 1; padding-left: 10px; }
         .info-tarefa strong { font-size: 15px; display: block; color: #222; }
         .info-tarefa small { color: #666; font-size: 12px; }
         
@@ -65,13 +77,13 @@
 
         .admin-box { background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #e9ecef; margin-bottom: 20px; }
         .filtros-admin { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 15px; background: #eef2f7; padding: 10px; border-radius: 8px; }
-        .filtros-admin select { margin: 0; background: white; }
 
-        .img-anexo { width: 60px; height: 60px; border-radius: 6px; object-fit: cover; margin-top: 5px; border: 1px solid #ddd; cursor: pointer; }
+        .img-anexo { width: 60px; height: 60px; border-radius: 6px; object-fit: cover; margin-top: 8px; border: 2px solid var(--primary); cursor: pointer; display: block; transition: 0.3s; }
+        .img-anexo:hover { transform: scale(1.1); border-color: var(--success); }
         .btn-foto { width: auto; background: #e9ecef; color: #333; padding: 5px 10px; border-radius: 50%; font-size: 18px; margin-bottom: 5px; }
 
         #modal-foto { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 9999; justify-content: center; align-items: center; cursor: pointer; }
-        #modal-foto img { max-width: 90%; max-height: 90%; border-radius: 8px; border: 3px solid white; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+        #modal-foto img { max-width: 90%; max-height: 90%; border-radius: 8px; border: 3px solid white; }
     </style>
 </head>
 <body>
@@ -101,7 +113,6 @@
 
     <div id="painel-admin" class="secao">
         <h3>⚙️ Gestão Operacional</h3>
-        
         <div class="admin-box">
             <h4>Cadastrar Nova Tarefa</h4>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
@@ -125,44 +136,45 @@
         </div>
 
         <div class="admin-box">
-            <h4>Filtros de Visualização</h4>
+            <h4>Relatório de Tarefas</h4>
             <div class="filtros-admin">
                 <select id="filtro-func" onchange="renderAdmin()">
-                    <option value="todos">Todos Funcionários</option>
+                    <option value="todos">Todos</option>
                     <option>Ana</option><option>Beatriz</option><option>Claudio</option>
                     <option>Emilia</option><option>Fabiano</option><option>Irlana</option>
                     <option>Jailma</option><option>Marciana</option>
                 </select>
                 <select id="filtro-dia" onchange="renderAdmin()">
-                    <option value="todos">Todos os Dias</option>
+                    <option value="todos">Todos Dias</option>
                     <option>Segunda</option><option>Terça</option><option>Quarta</option>
                     <option>Quinta</option><option>Sexta</option><option>Sábado</option><option>Domingo</option>
                 </select>
                 <select id="filtro-status" onchange="renderAdmin()">
-                    <option value="todos">Todos Status</option>
+                    <option value="todos">Status</option>
                     <option value="Pendente">Pendente</option>
                     <option value="Em andamento">Em andamento</option>
                     <option value="Concluído">Concluído</option>
                 </select>
             </div>
-            <div id="lista-geral"></div> </div>
+            <div id="lista-geral"></div>
+        </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-            <button class="btn-teal" onclick="exportarCSV()">📊 Exportar Excel (CSV)</button>
+            <button class="btn-teal" onclick="exportarCSV()">📊 Exportar CSV</button>
             <button class="btn-purple" onclick="novaSemana()">♻️ Nova Semana</button>
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
             <button class="btn-warning" onclick="resetarSenhas()">🔑 Resetar Senhas</button>
             <button class="btn-danger" onclick="limparBanco()">🔄 Resetar Tudo</button>
         </div>
-        
         <button style="background:#6c757d; margin-top: 15px;" onclick="location.reload()">SAIR</button>
     </div>
 
     <div id="painel-func" class="secao">
         <h2 id="boas-vindas" style="margin-bottom: 20px;"></h2>
         <div class="aba-container" id="abas-dias"></div>
-        <div id="minhas-tarefas"></div> <button style="background:#6c757d; margin-top: 20px;" onclick="location.reload()">SAIR</button>
+        <div id="minhas-tarefas"></div>
+        <button style="background:#6c757d; margin-top: 20px;" onclick="location.reload()">SAIR</button>
     </div>
 </div>
 
@@ -185,13 +197,16 @@
 
     function atualizarPreviewData() {
         const diaSel = document.getElementById('adm-dia').value;
-        document.getElementById('preview-data').innerText = "Data: " + obterDataDoDia(diaSel);
+        const preview = document.getElementById('preview-data');
+        if(preview) preview.innerText = "Data: " + obterDataDoDia(diaSel);
     }
 
     setInterval(() => {
         const agora = new Date();
-        document.getElementById('txt-data').innerText = agora.toLocaleDateString('pt-BR', { dateStyle: 'full' });
-        document.getElementById('txt-hora').innerText = agora.toLocaleTimeString('pt-BR');
+        const elData = document.getElementById('txt-data');
+        const elHora = document.getElementById('txt-hora');
+        if(elData) elData.innerText = agora.toLocaleDateString('pt-BR', { dateStyle: 'full' });
+        if(elHora) elHora.innerText = agora.toLocaleTimeString('pt-BR');
         if(userAtivo && userAtivo !== 'admin') atualizarCronometrosVisuais();
     }, 1000);
 
@@ -205,25 +220,22 @@
     function fazerLogin() {
         const user = document.getElementById('select-user').value;
         const pass = document.getElementById('senha').value;
-        if(!pass) return alert("Por favor, digite sua senha.");
+        if(!pass) return alert("Digite a senha.");
         if(user === 'admin' && pass === '813147') return abrirSessao('admin');
 
         let conta = db.usuarios.find(u => u.nome === user);
         if(!conta) {
-            if(confirm(`Primeiro acesso de ${user}. Deseja cadastrar esta senha?`)) {
+            if(confirm(`Cadastrar senha para ${user}?`)) {
                 db.usuarios.push({ nome: user, senha: pass });
                 salvarNoDisco(); abrirSessao(user);
             }
         } else if(conta.senha === pass) {
             abrirSessao(user);
-        } else {
-            alert("Senha incorreta!");
-        }
+        } else { alert("Senha incorreta!"); }
     }
 
     function abrirSessao(user) {
         userAtivo = user;
-        falar("Olá " + user + ", acesso liberado.");
         document.getElementById('tela-login').classList.remove('ativa');
         if(user === 'admin') {
             document.getElementById('painel-admin').classList.add('ativa');
@@ -231,136 +243,26 @@
             renderAdmin();
         } else {
             document.getElementById('painel-func').classList.add('ativa');
-            document.getElementById('boas-vindas').innerText = `Bom trabalho, ${user}!`;
-            const diaHoje = new Date().toLocaleDateString('pt-BR', {weekday: 'long'}).split('-')[0];
-            const diaFormatado = diaHoje.charAt(0).toUpperCase() + diaHoje.slice(1);
-            mudarDiaFunc(diasSemana.includes(diaFormatado) ? diaFormatado : "Segunda");
+            document.getElementById('boas-vindas').innerText = `Olá, ${user}`;
+            mudarDiaFunc("Segunda");
         }
     }
 
     function adicionarTarefa() {
         const t = document.getElementById('adm-tarefa').value;
-        const diaNome = document.getElementById('adm-dia').value;
-        if(!t) return alert("Escreva a descrição da tarefa!");
-        
+        if(!t) return alert("Escreva a tarefa!");
         db.tarefas.push({
             id: Date.now(),
-            dataCriacao: obterDataDoDia(diaNome),
+            dataCriacao: obterDataDoDia(document.getElementById('adm-dia').value),
             andar: document.getElementById('adm-andar').value,
             tarefa: t,
-            dia: diaNome,
+            dia: document.getElementById('adm-dia').value,
             usuario: document.getElementById('adm-func').value,
             status: "Pendente",
-            inicioMs: null,
-            horarioInicio: "",
-            horarioFim: "",
-            duracaoFinal: ""
+            foto: null
         });
-        
-        salvarNoDisco();
-        renderAdmin();
+        salvarNoDisco(); renderAdmin();
         document.getElementById('adm-tarefa').value = "";
-    }
-
-    function novaSemana() {
-        if(db.tarefas.length === 0) return alert("Não há tarefas na escala.");
-        if(confirm("Deseja resetar o progresso para uma NOVA SEMANA?")) {
-            db.tarefas = db.tarefas.map(t => ({
-                ...t,
-                status: "Pendente",
-                inicioMs: null,
-                horarioInicio: "",
-                horarioFim: "",
-                duracaoFinal: "",
-                foto: null,
-                dataCriacao: obterDataDoDia(t.dia)
-            }));
-            salvarNoDisco();
-            renderAdmin();
-        }
-    }
-
-    function resetarSenhas() {
-        if(confirm("Deseja apagar todos os usuários e senhas?")) {
-            db.usuarios = [];
-            salvarNoDisco();
-            alert("Senhas resetadas com sucesso!");
-        }
-    }
-
-    function verFoto(src) {
-        const modal = document.getElementById('modal-foto');
-        const img = document.getElementById('img-zoom');
-        img.src = src;
-        modal.style.display = 'flex';
-    }
-
-    function tirarFoto(id) {
-        const input = document.createElement('input');
-        input.type = 'file';
-        input.accept = 'image/*';
-        input.capture = 'environment';
-        input.onchange = e => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(event) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    const max = 400; 
-                    let w = img.width, h = img.height;
-                    if (w > h) { if (w > max) { h *= max/w; w = max; } }
-                    else { if (h > max) { w *= max/h; h = max; } }
-                    canvas.width = w; canvas.height = h;
-                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                    const t = db.tarefas.find(x => x.id == id);
-                    t.foto = canvas.toDataURL('image/jpeg', 0.6);
-                    salvarNoDisco();
-                    renderFunc();
-                };
-                img.src = event.target.result;
-            };
-            reader.readAsDataURL(file);
-        };
-        input.click();
-    }
-
-    function controlarTarefa(id) {
-        const t = db.tarefas.find(x => x.id == id);
-        const agora = new Date();
-        const horaFormatada = agora.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
-
-        if(t.status === "Pendente") {
-            t.status = "Em andamento";
-            t.inicioMs = Date.now();
-            t.horarioInicio = horaFormatada;
-            falar("Iniciado.");
-        } else {
-            const fimMs = Date.now();
-            const diffMs = fimMs - t.inicioMs;
-            const totalMinutos = Math.floor(diffMs / 60000);
-            t.status = "Concluído";
-            t.horarioFim = horaFormatada;
-            t.duracaoFinal = totalMinutos + "min";
-            falar("Concluído.");
-        }
-        salvarNoDisco();
-        renderFunc();
-    }
-
-    function atualizarCronometrosVisuais() {
-        db.tarefas.forEach(t => {
-            if(t.status === "Em andamento" && t.usuario === userAtivo) {
-                const span = document.getElementById(`cron-${t.id}`);
-                if(span) {
-                    const segundos = Math.floor((Date.now() - t.inicioMs) / 1000);
-                    const m = Math.floor(segundos / 60).toString().padStart(2, '0');
-                    const s = (segundos % 60).toString().padStart(2, '0');
-                    span.innerText = `${m}:${s}`;
-                }
-            }
-        });
     }
 
     function renderAdmin() {
@@ -368,18 +270,24 @@
         const fDia = document.getElementById('filtro-dia').value;
         const fStatus = document.getElementById('filtro-status').value;
         const lista = document.getElementById('lista-geral');
-        const filtradas = db.tarefas.filter(t => (fFunc === "todos" || t.usuario === fFunc) && (fDia === "todos" || t.dia === fDia) && (fStatus === "todos" || t.status === fStatus));
+        
+        const filtradas = db.tarefas.filter(t => 
+            (fFunc === "todos" || t.usuario === fFunc) && 
+            (fDia === "todos" || t.dia === fDia) && 
+            (fStatus === "todos" || t.status === fStatus)
+        );
 
         lista.innerHTML = filtradas.map(t => `
-            <div class="card ${t.status === 'Concluído' ? 'concluido' : ''}">
+            <div class="card ${t.status === 'Concluído' ? 'concluido' : (t.status === 'Em andamento' ? 'andamento' : '')}">
                 <div class="info-tarefa">
                     <small><span class="badge-data-fixa">${t.dataCriacao || '-'}</span> <strong>${t.dia}</strong> | ${t.usuario}</small>
                     <strong>${t.andar}: ${t.tarefa}</strong>
-                    <div class="badge-status">${t.status} ${t.status === 'Concluído' ? ` | ⏱️ ${t.horarioInicio} às ${t.horarioFim}` : ''}</div>
+                    <div class="badge-status">${t.status} ${t.status === 'Concluído' ? ` | ⏱️ ${t.horarioInicio || ''} às ${t.horarioFim || ''}` : ''}</div>
+                    ${t.foto ? `<img src="${t.foto}" class="img-anexo" onclick="verFoto(this.src)" title="Clique para ampliar">` : ''}
                 </div>
                 <button onclick="excluirTarefa(${t.id})" style="width:auto; background:none; color:#999; font-size:18px">🗑️</button>
             </div>
-        `).join('') || "<p style='text-align:center; color:#999'>Vazio.</p>";
+        `).join('') || "<p style='text-align:center; color:#999'>Nenhuma tarefa encontrada.</p>";
     }
 
     function renderFunc() {
@@ -388,7 +296,7 @@
         const lista = db.tarefas.filter(t => t.usuario === userAtivo && t.dia === diaAtivoFunc);
         document.getElementById('minhas-tarefas').innerHTML = lista.map(t => `
             <div class="card ${t.status === 'Concluído' ? 'concluido' : (t.status === 'Em andamento' ? 'andamento' : '')}">
-                <div style="display:flex; flex-direction:column; gap:5px; align-items:center;">
+                <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
                     <button class="btn-audio" onclick="falar('${t.andar}: ${t.tarefa}')">📢</button>
                     <button class="btn-foto" onclick="tirarFoto(${t.id})">📷</button>
                 </div>
@@ -404,10 +312,85 @@
         `).join('') || "<div style='text-align:center; padding:20px; color:#999'>Sem tarefas.</div>";
     }
 
+    function tirarFoto(id) {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.capture = 'environment';
+        input.onchange = e => {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const max = 400; let w = img.width, h = img.height;
+                    if (w > h) { if (w > max) { h *= max/w; w = max; } }
+                    else { if (h > max) { w *= max/h; h = max; } }
+                    canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    const t = db.tarefas.find(x => x.id == id);
+                    t.foto = canvas.toDataURL('image/jpeg', 0.6);
+                    salvarNoDisco(); renderFunc();
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+        input.click();
+    }
+
+    function controlarTarefa(id) {
+        const t = db.tarefas.find(x => x.id == id);
+        const agora = new Date();
+        const horaFormatada = agora.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
+
+        if(t.status === "Pendente") {
+            t.status = "Em andamento"; t.inicioMs = Date.now();
+            t.horarioInicio = horaFormatada;
+        } else if(t.status === "Em andamento"){
+            t.status = "Concluído";
+            t.horarioFim = horaFormatada;
+        }
+        salvarNoDisco(); renderFunc();
+    }
+
+    function verFoto(src) {
+        document.getElementById('img-zoom').src = src;
+        document.getElementById('modal-foto').style.display = 'flex';
+    }
+
     function mudarDiaFunc(d) { diaAtivoFunc = d; renderFunc(); }
     function salvarNoDisco() { localStorage.setItem('db_limpeza_pro', JSON.stringify(db)); }
     function excluirTarefa(id) { if(confirm("Remover?")) { db.tarefas = db.tarefas.filter(t => t.id != id); salvarNoDisco(); renderAdmin(); } }
     function limparBanco() { if(confirm("Apagar tudo?")) { localStorage.removeItem('db_limpeza_pro'); location.reload(); } }
+    function resetarSenhas() { if(confirm("Resetar usuários?")) { db.usuarios = []; salvarNoDisco(); alert("Senhas resetadas!"); } }
+    
+    function novaSemana() { 
+        if(confirm("Nova semana? (Isso limpa fotos e status)")) { 
+            db.tarefas.forEach(t => { 
+                t.status = "Pendente"; 
+                t.foto = null; 
+                t.dataCriacao = obterDataDoDia(t.dia);
+                t.horarioInicio = null;
+                t.horarioFim = null;
+            }); 
+            salvarNoDisco(); renderAdmin(); 
+        } 
+    }
+
+    function atualizarCronometrosVisuais() {
+        db.tarefas.forEach(t => {
+            if(t.status === "Em andamento" && t.usuario === userAtivo) {
+                const span = document.getElementById(`cron-${t.id}`);
+                if(span) {
+                    const seg = Math.floor((Date.now() - t.inicioMs) / 1000);
+                    span.innerText = `${Math.floor(seg/60).toString().padStart(2,'0')}:${(seg%60).toString().padStart(2,'0')}`;
+                }
+            }
+        });
+    }
+
     function exportarCSV() {
         let csv = "Data;Dia;Funcionario;Andar;Tarefa;Status\n";
         db.tarefas.forEach(t => { csv += `${t.dataCriacao};${t.dia};${t.usuario};${t.andar};${t.tarefa};${t.status}\n`; });

@@ -27,6 +27,7 @@
         .btn-danger { background: var(--danger); }
         .btn-teal { background: var(--teal); }
         .btn-purple { background: var(--purple); }
+        .btn-warning { background: var(--warning); color: #333; }
 
         /* Abas de Dias (Funcionário) */
         .aba-container { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 15px; border-bottom: 1px solid #eee; }
@@ -51,14 +52,12 @@
 
         /* Painel Admin */
         .admin-box { background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #e9ecef; margin-bottom: 20px; }
-        .filtros-admin { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; background: #eef2f7; padding: 10px; border-radius: 8px; }
+        .filtros-admin { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 15px; background: #eef2f7; padding: 10px; border-radius: 8px; }
         .filtros-admin select { margin: 0; background: white; }
 
-        /* Acrescentado: Melhoria visual para as fotos */
         .img-anexo { width: 60px; height: 60px; border-radius: 6px; object-fit: cover; margin-top: 5px; border: 1px solid #ddd; cursor: pointer; }
         .btn-foto { width: auto; background: #e9ecef; color: #333; padding: 5px 10px; border-radius: 50%; font-size: 18px; margin-bottom: 5px; }
 
-        /* CORREÇÃO ZOOM: Estilo do Modal de Foto */
         #modal-foto { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 9999; justify-content: center; align-items: center; cursor: pointer; }
         #modal-foto img { max-width: 90%; max-height: 90%; border-radius: 8px; border: 3px solid white; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
     </style>
@@ -126,14 +125,25 @@
                     <option>Segunda</option><option>Terça</option><option>Quarta</option>
                     <option>Quinta</option><option>Sexta</option><option>Sábado</option><option>Domingo</option>
                 </select>
+                <select id="filtro-status" onchange="renderAdmin()">
+                    <option value="todos">Todos Status</option>
+                    <option value="Pendente">Pendente</option>
+                    <option value="Em andamento">Em andamento</option>
+                    <option value="Concluído">Concluído</option>
+                </select>
             </div>
             <div id="lista-geral"></div>
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
             <button class="btn-teal" onclick="exportarCSV()">📊 Exportar Excel (CSV)</button>
+            <button class="btn-purple" onclick="novaSemana()">♻️ Nova Semana</button>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+            <button class="btn-warning" onclick="resetarSenhas()">🔑 Resetar Senhas</button>
             <button class="btn-danger" onclick="limparBanco()">🔄 Resetar Tudo</button>
         </div>
+        
         <button style="background:#6c757d; margin-top: 15px;" onclick="location.reload()">SAIR</button>
     </div>
 
@@ -146,20 +156,17 @@
 </div>
 
 <script>
-    // BANCO DE DADOS LOCAL ROBUSTO
     let db = JSON.parse(localStorage.getItem('db_limpeza_pro')) || { tarefas: [], usuarios: [] };
     let userAtivo = "";
     let diaAtivoFunc = "Segunda";
     const diasSemana = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"];
 
-    // RELÓGIO E ATUALIZAÇÃO EM TEMPO REAL
     setInterval(() => {
         const agora = new Date();
         document.getElementById('txt-data').innerText = agora.toLocaleDateString('pt-BR', { dateStyle: 'full' });
         document.getElementById('txt-hora').innerText = agora.toLocaleTimeString('pt-BR');
         if(userAtivo && userAtivo !== 'admin') atualizarCronometrosVisuais();
     }, 1000);
-    if (userAtivo && userAtivo !== 'admin') renderFunc();
 
     function falar(texto) {
         const synth = window.speechSynthesis;
@@ -226,10 +233,35 @@
         salvarNoDisco();
         renderAdmin();
         document.getElementById('adm-tarefa').value = "";
-        alert("Tarefa agendada!");
     }
 
-    // CORREÇÃO ZOOM: Função para ver a foto sem pop-up
+    function novaSemana() {
+        if(db.tarefas.length === 0) return alert("Não há tarefas na escala.");
+        if(confirm("Deseja resetar o progresso para uma NOVA SEMANA? (Isso mantém a escala mas apaga horários e fotos)")) {
+            db.tarefas = db.tarefas.map(t => ({
+                ...t,
+                status: "Pendente",
+                inicioMs: null,
+                horarioInicio: "",
+                horarioFim: "",
+                duracaoFinal: "",
+                foto: null,
+                dataCriacao: new Date().toLocaleDateString('pt-BR')
+            }));
+            salvarNoDisco();
+            renderAdmin();
+            falar("Escala resetada para nova semana.");
+        }
+    }
+
+    function resetarSenhas() {
+        if(confirm("Deseja apagar todos os usuários e senhas?")) {
+            db.usuarios = [];
+            salvarNoDisco();
+            alert("Senhas resetadas com sucesso!");
+        }
+    }
+
     function verFoto(src) {
         const modal = document.getElementById('modal-foto');
         const img = document.getElementById('img-zoom');
@@ -237,7 +269,6 @@
         modal.style.display = 'flex';
     }
 
-    // Acrescentado: Função para tirar e comprimir a foto
     function tirarFoto(id) {
         const input = document.createElement('input');
         input.type = 'file';
@@ -261,7 +292,6 @@
                     t.foto = canvas.toDataURL('image/jpeg', 0.6);
                     salvarNoDisco();
                     renderFunc();
-                    if(userAtivo === 'admin') renderAdmin();
                 };
                 img.src = event.target.result;
             };
@@ -283,15 +313,12 @@
         } else {
             const fimMs = Date.now();
             const diffMs = fimMs - t.inicioMs;
-            
             const totalMinutos = Math.floor(diffMs / 60000);
             const horas = Math.floor(totalMinutos / 60);
             const mins = totalMinutos % 60;
-            
             t.status = "Concluído";
             t.horarioFim = horaFormatada;
             t.duracaoFinal = horas > 0 ? `${horas}h ${mins}min` : `${mins}min`;
-            
             falar("Tarefa concluída em " + t.duracaoFinal);
         }
         salvarNoDisco();
@@ -315,12 +342,14 @@
     function renderAdmin() {
         const fFunc = document.getElementById('filtro-func').value;
         const fDia = document.getElementById('filtro-dia').value;
+        const fStatus = document.getElementById('filtro-status').value; // Novo filtro de status
         const lista = document.getElementById('lista-geral');
         
         const filtradas = db.tarefas.filter(t => {
             const matchFunc = fFunc === "todos" || t.usuario === fFunc;
             const matchDia = fDia === "todos" || t.dia === fDia;
-            return matchFunc && matchDia;
+            const matchStatus = fStatus === "todos" || t.status === fStatus; // Lógica do novo filtro
+            return matchFunc && matchDia && matchStatus;
         });
 
         lista.innerHTML = filtradas.map(t => `
@@ -382,31 +411,23 @@
     }
 
     function limparBanco() {
-        if(confirm("⚠️ ATENÇÃO: Isso apagará todas as tarefas e usuários. Continuar?")) {
+        if(confirm("⚠️ ATENÇÃO: Isso apagará tudo. Continuar?")) {
             localStorage.removeItem('db_limpeza_pro');
             location.reload();
         }
     }
 
     function exportarCSV() {
-        if(db.tarefas.length === 0) return alert("Não há dados para exportar.");
+        if(db.tarefas.length === 0) return alert("Não há dados.");
         let csv = "Data;Dia;Funcionario;Andar;Tarefa;Status;Inicio;Fim;Total\n";
-        
         db.tarefas.forEach(t => {
             csv += `${t.dataCriacao || '-'};${t.dia};${t.usuario};${t.andar};${t.tarefa};${t.status};${t.horarioInicio || '-'};${t.horarioFim || '-'};${t.duracaoFinal || '-'}\n`;
         });
-        
         const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement("a");
-        const url = URL.createObjectURL(blob);
-        const dataHoje = new Date().toLocaleDateString().replace(/\//g, '-');
-        link.setAttribute("href", url);
-        link.setAttribute("download", `relatorio_completo_${dataHoje}.csv`);
-        link.style.visibility = 'hidden';
-        document.body.appendChild(link);
+        link.href = URL.createObjectURL(blob);
+        link.download = `relatorio_limpeza.csv`;
         link.click();
-        document.body.removeChild(link);
-        falar("Relatório exportado");
     }
 </script>
 </body>

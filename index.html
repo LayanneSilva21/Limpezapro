@@ -9,7 +9,6 @@
         body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; margin: 0; padding: 20px; color: #333; }
         .container { max-width: 700px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
         
-        /* Cabeçalho */
         .header-info { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #f0f2f5; padding-bottom: 15px; }
         #txt-data { font-size: 14px; color: #666; margin-bottom: 5px; text-transform: capitalize; }
         #txt-hora { font-size: 26px; font-weight: bold; color: var(--primary); }
@@ -18,7 +17,6 @@
         .secao { display: none; }
         .ativa { display: block; }
 
-        /* Inputs e Botões */
         input, select, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 6px; border: 1px solid #ddd; box-sizing: border-box; font-size: 14px; }
         button { cursor: pointer; border: none; font-weight: bold; transition: 0.2s; color: white; }
         button:active { transform: scale(0.98); }
@@ -29,12 +27,28 @@
         .btn-purple { background: var(--purple); }
         .btn-warning { background: var(--warning); color: #333; }
 
-        /* Abas de Dias (Funcionário) */
-        .aba-container { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 15px; border-bottom: 1px solid #eee; }
-        .aba { padding: 10px 18px; background: #e9ecef; border-radius: 20px; cursor: pointer; white-space: nowrap; font-size: 13px; font-weight: 600; color: #555; }
+        /* --- MELHORIA: SCROLL NAS TAREFAS --- */
+        #lista-geral, #minhas-tarefas { 
+            max-height: 400px; /* Define o limite de altura */
+            overflow-y: auto;  /* Ativa o scroll vertical */
+            padding-right: 5px; 
+            margin-top: 10px;
+        }
+
+        /* Estilização básica da barra de rolagem */
+        #lista-geral::-webkit-scrollbar, #minhas-tarefas::-webkit-scrollbar { width: 6px; }
+        #lista-geral::-webkit-scrollbar-thumb, #minhas-tarefas::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
+
+        .aba-container { 
+            display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 15px; border-bottom: 1px solid #eee;
+            position: sticky; top: 0; background: white; z-index: 5; /* Mantém as abas fixas ao rolar */
+        }
+        /* ------------------------------------ */
+
+        .aba { padding: 10px 18px; background: #e9ecef; border-radius: 20px; cursor: pointer; white-space: nowrap; font-size: 13px; font-weight: 600; color: #555; text-align: center; }
+        .aba span { display: block; font-size: 10px; font-weight: normal; opacity: 0.8; }
         .aba.ativa { background: var(--primary); color: white; }
 
-        /* Estilo Tabela/Cards */
         .card { background: #fff; border-left: 6px solid var(--primary); padding: 15px; margin-bottom: 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; border-right: 1px solid #eee; border-top: 1px solid #eee; border-bottom: 1px solid #eee; }
         .card.concluido { border-left-color: var(--success); background-color: #f8fdf9; }
         .card.andamento { border-left-color: var(--warning); background-color: #fffef0; }
@@ -47,10 +61,8 @@
         .badge-data-fixa { font-size: 10px; background: #343a40; color: white; padding: 2px 5px; border-radius: 4px; margin-right: 5px; }
         .cronometro { font-family: monospace; font-size: 16px; color: var(--danger); font-weight: bold; margin-top: 5px; display: block; }
 
-        /* Botão de Áudio */
         .btn-audio { width: auto; background: #eee; color: #333; padding: 5px 10px; margin: 0 10px 0 0; border-radius: 50%; font-size: 18px; }
 
-        /* Painel Admin */
         .admin-box { background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #e9ecef; margin-bottom: 20px; }
         .filtros-admin { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 15px; background: #eef2f7; padding: 10px; border-radius: 8px; }
         .filtros-admin select { margin: 0; background: white; }
@@ -97,11 +109,12 @@
                     <option>Térreo</option><option>1º Andar</option><option>2º Andar</option>
                     <option>3º Andar</option><option>4º Andar</option><option>Copa/Refeitório</option>
                 </select>
-                <select id="adm-dia">
+                <select id="adm-dia" onchange="atualizarPreviewData()">
                     <option>Segunda</option><option>Terça</option><option>Quarta</option>
                     <option>Quinta</option><option>Sexta</option><option>Sábado</option><option>Domingo</option>
                 </select>
             </div>
+            <p id="preview-data" style="font-size: 11px; text-align: center; color: var(--primary); margin: 5px 0 0 0;"></p>
             <input type="text" id="adm-tarefa" placeholder="O que deve ser feito?">
             <select id="adm-func">
                 <option>Ana</option><option>Beatriz</option><option>Claudio</option>
@@ -132,8 +145,7 @@
                     <option value="Concluído">Concluído</option>
                 </select>
             </div>
-            <div id="lista-geral"></div>
-        </div>
+            <div id="lista-geral"></div> </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
             <button class="btn-teal" onclick="exportarCSV()">📊 Exportar Excel (CSV)</button>
@@ -150,8 +162,7 @@
     <div id="painel-func" class="secao">
         <h2 id="boas-vindas" style="margin-bottom: 20px;"></h2>
         <div class="aba-container" id="abas-dias"></div>
-        <div id="minhas-tarefas"></div>
-        <button style="background:#6c757d; margin-top: 20px;" onclick="location.reload()">SAIR</button>
+        <div id="minhas-tarefas"></div> <button style="background:#6c757d; margin-top: 20px;" onclick="location.reload()">SAIR</button>
     </div>
 </div>
 
@@ -160,6 +171,22 @@
     let userAtivo = "";
     let diaAtivoFunc = "Segunda";
     const diasSemana = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"];
+
+    function obterDataDoDia(nomeDia) {
+        const hoje = new Date();
+        const numHoje = hoje.getDay(); 
+        const mapaDias = { "Domingo": 0, "Segunda": 1, "Terça": 2, "Quarta": 3, "Quinta": 4, "Sexta": 5, "Sábado": 6 };
+        const alvo = mapaDias[nomeDia];
+        let diferenca = alvo - numHoje;
+        const resultado = new Date(hoje);
+        resultado.setDate(hoje.getDate() + diferenca);
+        return resultado.toLocaleDateString('pt-BR');
+    }
+
+    function atualizarPreviewData() {
+        const diaSel = document.getElementById('adm-dia').value;
+        document.getElementById('preview-data').innerText = "Data: " + obterDataDoDia(diaSel);
+    }
 
     setInterval(() => {
         const agora = new Date();
@@ -179,7 +206,6 @@
         const user = document.getElementById('select-user').value;
         const pass = document.getElementById('senha').value;
         if(!pass) return alert("Por favor, digite sua senha.");
-
         if(user === 'admin' && pass === '813147') return abrirSessao('admin');
 
         let conta = db.usuarios.find(u => u.nome === user);
@@ -199,9 +225,9 @@
         userAtivo = user;
         falar("Olá " + user + ", acesso liberado.");
         document.getElementById('tela-login').classList.remove('ativa');
-        
         if(user === 'admin') {
             document.getElementById('painel-admin').classList.add('ativa');
+            atualizarPreviewData();
             renderAdmin();
         } else {
             document.getElementById('painel-func').classList.add('ativa');
@@ -214,14 +240,15 @@
 
     function adicionarTarefa() {
         const t = document.getElementById('adm-tarefa').value;
+        const diaNome = document.getElementById('adm-dia').value;
         if(!t) return alert("Escreva a descrição da tarefa!");
         
         db.tarefas.push({
             id: Date.now(),
-            dataCriacao: new Date().toLocaleDateString('pt-BR'),
+            dataCriacao: obterDataDoDia(diaNome),
             andar: document.getElementById('adm-andar').value,
             tarefa: t,
-            dia: document.getElementById('adm-dia').value,
+            dia: diaNome,
             usuario: document.getElementById('adm-func').value,
             status: "Pendente",
             inicioMs: null,
@@ -237,7 +264,7 @@
 
     function novaSemana() {
         if(db.tarefas.length === 0) return alert("Não há tarefas na escala.");
-        if(confirm("Deseja resetar o progresso para uma NOVA SEMANA? (Isso mantém a escala mas apaga horários e fotos)")) {
+        if(confirm("Deseja resetar o progresso para uma NOVA SEMANA?")) {
             db.tarefas = db.tarefas.map(t => ({
                 ...t,
                 status: "Pendente",
@@ -246,11 +273,10 @@
                 horarioFim: "",
                 duracaoFinal: "",
                 foto: null,
-                dataCriacao: new Date().toLocaleDateString('pt-BR')
+                dataCriacao: obterDataDoDia(t.dia)
             }));
             salvarNoDisco();
             renderAdmin();
-            falar("Escala resetada para nova semana.");
         }
     }
 
@@ -309,17 +335,15 @@
             t.status = "Em andamento";
             t.inicioMs = Date.now();
             t.horarioInicio = horaFormatada;
-            falar("Tarefa iniciada no " + t.andar);
+            falar("Iniciado.");
         } else {
             const fimMs = Date.now();
             const diffMs = fimMs - t.inicioMs;
             const totalMinutos = Math.floor(diffMs / 60000);
-            const horas = Math.floor(totalMinutos / 60);
-            const mins = totalMinutos % 60;
             t.status = "Concluído";
             t.horarioFim = horaFormatada;
-            t.duracaoFinal = horas > 0 ? `${horas}h ${mins}min` : `${mins}min`;
-            falar("Tarefa concluída em " + t.duracaoFinal);
+            t.duracaoFinal = totalMinutos + "min";
+            falar("Concluído.");
         }
         salvarNoDisco();
         renderFunc();
@@ -342,36 +366,25 @@
     function renderAdmin() {
         const fFunc = document.getElementById('filtro-func').value;
         const fDia = document.getElementById('filtro-dia').value;
-        const fStatus = document.getElementById('filtro-status').value; // Novo filtro de status
+        const fStatus = document.getElementById('filtro-status').value;
         const lista = document.getElementById('lista-geral');
-        
-        const filtradas = db.tarefas.filter(t => {
-            const matchFunc = fFunc === "todos" || t.usuario === fFunc;
-            const matchDia = fDia === "todos" || t.dia === fDia;
-            const matchStatus = fStatus === "todos" || t.status === fStatus; // Lógica do novo filtro
-            return matchFunc && matchDia && matchStatus;
-        });
+        const filtradas = db.tarefas.filter(t => (fFunc === "todos" || t.usuario === fFunc) && (fDia === "todos" || t.dia === fDia) && (fStatus === "todos" || t.status === fStatus));
 
         lista.innerHTML = filtradas.map(t => `
             <div class="card ${t.status === 'Concluído' ? 'concluido' : ''}">
                 <div class="info-tarefa">
                     <small><span class="badge-data-fixa">${t.dataCriacao || '-'}</span> <strong>${t.dia}</strong> | ${t.usuario}</small>
                     <strong>${t.andar}: ${t.tarefa}</strong>
-                    ${t.foto ? `<img src="${t.foto}" class="img-anexo" onclick="verFoto(this.src)">` : ''}
-                    <div class="badge-status">
-                        ${t.status} 
-                        ${t.status === 'Concluído' ? ` | ⏱️ ${t.horarioInicio} às ${t.horarioFim} (${t.duracaoFinal})` : ''}
-                    </div>
+                    <div class="badge-status">${t.status} ${t.status === 'Concluído' ? ` | ⏱️ ${t.horarioInicio} às ${t.horarioFim}` : ''}</div>
                 </div>
                 <button onclick="excluirTarefa(${t.id})" style="width:auto; background:none; color:#999; font-size:18px">🗑️</button>
             </div>
-        `).join('') || "<p style='text-align:center; color:#999'>Nenhuma tarefa encontrada.</p>";
+        `).join('') || "<p style='text-align:center; color:#999'>Vazio.</p>";
     }
 
     function renderFunc() {
         const abas = document.getElementById('abas-dias');
-        abas.innerHTML = diasSemana.map(d => `<div class="aba ${d === diaAtivoFunc ? 'ativa' : ''}" onclick="mudarDiaFunc('${d}')">${d}</div>`).join('');
-        
+        abas.innerHTML = diasSemana.map(d => `<div class="aba ${d === diaAtivoFunc ? 'ativa' : ''}" onclick="mudarDiaFunc('${d}')">${d}<span>${obterDataDoDia(d)}</span></div>`).join('');
         const lista = db.tarefas.filter(t => t.usuario === userAtivo && t.dia === diaAtivoFunc);
         document.getElementById('minhas-tarefas').innerHTML = lista.map(t => `
             <div class="card ${t.status === 'Concluído' ? 'concluido' : (t.status === 'Em andamento' ? 'andamento' : '')}">
@@ -380,53 +393,28 @@
                     <button class="btn-foto" onclick="tirarFoto(${t.id})">📷</button>
                 </div>
                 <div class="info-tarefa">
-                    <strong>${t.andar}</strong>
-                    <small>${t.tarefa}</small>
+                    <strong>${t.andar}</strong> <small>${t.tarefa}</small>
                     ${t.foto ? `<img src="${t.foto}" class="img-anexo" onclick="verFoto(this.src)">` : ''}
-                    ${t.status === 'Em andamento' ? `
-                        <small style="color:var(--primary)">Início: ${t.horarioInicio}</small>
-                        <span class="cronometro" id="cron-${t.id}">00:00</span>
-                    ` : ''}
-                    ${t.status === 'Concluído' ? `<small>Finalizado: ${t.horarioFim} (Total: ${t.duracaoFinal})</small>` : ''}
+                    ${t.status === 'Em andamento' ? `<span class="cronometro" id="cron-${t.id}">00:00</span>` : ''}
                 </div>
-                <div style="margin-left: 10px;">
-                    ${t.status === 'Concluído' ? '<span style="font-size:24px">✅</span>' : `
-                        <button class="${t.status === 'Em andamento' ? 'btn-success' : 'btn-main'}" style="width:80px" onclick="controlarTarefa(${t.id})">
-                            ${t.status === 'Em andamento' ? 'FIM' : 'INÍCIO'}
-                        </button>
-                    `}
-                </div>
+                <button class="${t.status === 'Em andamento' ? 'btn-success' : 'btn-main'}" style="width:80px" onclick="controlarTarefa(${t.id})">
+                    ${t.status === 'Em andamento' ? 'FIM' : (t.status === 'Concluído' ? '✅' : 'INÍCIO')}
+                </button>
             </div>
-        `).join('') || "<div style='text-align:center; padding:20px; color:#999'>Nenhuma tarefa para este dia.</div>";
+        `).join('') || "<div style='text-align:center; padding:20px; color:#999'>Sem tarefas.</div>";
     }
 
     function mudarDiaFunc(d) { diaAtivoFunc = d; renderFunc(); }
     function salvarNoDisco() { localStorage.setItem('db_limpeza_pro', JSON.stringify(db)); }
-
-    function excluirTarefa(id) {
-        if(confirm("Deseja remover esta tarefa da escala?")) {
-            db.tarefas = db.tarefas.filter(t => t.id != id);
-            salvarNoDisco(); renderAdmin();
-        }
-    }
-
-    function limparBanco() {
-        if(confirm("⚠️ ATENÇÃO: Isso apagará tudo. Continuar?")) {
-            localStorage.removeItem('db_limpeza_pro');
-            location.reload();
-        }
-    }
-
+    function excluirTarefa(id) { if(confirm("Remover?")) { db.tarefas = db.tarefas.filter(t => t.id != id); salvarNoDisco(); renderAdmin(); } }
+    function limparBanco() { if(confirm("Apagar tudo?")) { localStorage.removeItem('db_limpeza_pro'); location.reload(); } }
     function exportarCSV() {
-        if(db.tarefas.length === 0) return alert("Não há dados.");
-        let csv = "Data;Dia;Funcionario;Andar;Tarefa;Status;Inicio;Fim;Total\n";
-        db.tarefas.forEach(t => {
-            csv += `${t.dataCriacao || '-'};${t.dia};${t.usuario};${t.andar};${t.tarefa};${t.status};${t.horarioInicio || '-'};${t.horarioFim || '-'};${t.duracaoFinal || '-'}\n`;
-        });
+        let csv = "Data;Dia;Funcionario;Andar;Tarefa;Status\n";
+        db.tarefas.forEach(t => { csv += `${t.dataCriacao};${t.dia};${t.usuario};${t.andar};${t.tarefa};${t.status}\n`; });
         const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement("a");
         link.href = URL.createObjectURL(blob);
-        link.download = `relatorio_limpeza.csv`;
+        link.download = `limpeza.csv`;
         link.click();
     }
 </script>
